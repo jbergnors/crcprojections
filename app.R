@@ -1,5 +1,5 @@
 #--------------------------------------------------
-# APP: Recurrence forecasting
+# APP: Colorectal Cancer Projections
 #--------------------------------------------------
 
 #--------------------------------------------------
@@ -21,6 +21,9 @@ if (!requireNamespace("plotly", quietly = TRUE)) {
 if (!requireNamespace("bslib", quietly = TRUE)) {
   install.packages("bslib")}
 
+if (!requireNamespace("bsicons", quietly = TRUE)) {
+  install.packages("bsicons")}
+
 if (!requireNamespace("sn", quietly = TRUE)) {
   install.packages("sn")}
 
@@ -29,6 +32,7 @@ library(ggplot2)
 library(shiny)
 library(plotly)
 library(bslib)
+library(bsicons)
 library(sn)
 
 
@@ -132,12 +136,12 @@ timing_df <- tibble(
 
 ui <- page_navbar(
 
-  title = "CRC projections 2025–2050",
+  title = "CRC projections 2025-2050",
 
-  # ============================================================
+  #--------------------------------------------------
   # DEFINE POPULATION
-  # ============================================================
-
+  #--------------------------------------------------
+  
   nav_panel(
     "Define population",
 
@@ -221,14 +225,10 @@ ui <- page_navbar(
               card(
                 card_header("Cancer population in 2025"),
                 p(
-                  "The simulated cancer cohort is defined by the number ",
-                  "of patients, median age, age range, and UICC stage ",
-                  "distribution specified in the sidebar."
+                  "The simulated cancer cohort is defined by the number of patients, median age, age range, and UICC stage distribution specified in the sidebar."
                 ),
                 p(
-                  "The age distribution is simulated using a skew-normal ",
-                  "distribution and is recalculated whenever the population ",
-                  "characteristics are changed."
+                  "The age distribution is simulated using a skew-normal distribution and is recalculated whenever the population characteristics are changed."
                 )
               )
             ),
@@ -241,16 +241,40 @@ ui <- page_navbar(
               card(
                 card_header("Country demographics"),
                 p(
-                  "The figure shows the age distribution of the selected ",
-                  "country's population in 2025."
+                  "The figure shows the age distribution of the selected country's population in 2025."
                 ),
                 p(
-                  "Use the animation controls in the figure to explore ",
-                  "changes in the population structure over time."
+                  "Use the animation controls in the figure to explore changes in the population structure over time."
                 )
               )
             ),
 
+            nav_panel(
+              "Age-group dynamics",
+              
+              plotlyOutput(
+                "population_projection",
+                height = 300
+              ),
+              
+              sliderInput(
+                "age_range",
+                "Select age group:",
+                min = 1,
+                max = 99,
+                value = c(80, 99),
+                step = 1,
+                sep = ""
+              ),
+              
+              card(
+                card_header("Projected change in the fraction of the population in a specified age-group from 2025 to 2050"),
+                p(
+                  "Use the animation controls in the figure to explore changes in the population structure over time."
+                )
+              )
+            ),
+            
             nav_panel(
               "Incidence by age and stage",
 
@@ -265,9 +289,7 @@ ui <- page_navbar(
                   "100,000 people by age group and UICC stage."
                 ),
                 p(
-                  "Rates are calculated from the defined cohort of ",
-                  "non-metastatic colorectal cancer patients in 2025 and ",
-                  "the population of the selected country."
+                  "Rates are calculated from the defined cohort of non-metastatic colorectal cancer patients in 2025 and the population of the selected country."
                 )
               )
             )
@@ -278,10 +300,10 @@ ui <- page_navbar(
   ),
 
 
-  # ============================================================
+  #--------------------------------------------------
   # PROJECTIONS
-  # ============================================================
-
+  #--------------------------------------------------
+  
   nav_panel(
     "Projections",
 
@@ -296,8 +318,7 @@ ui <- page_navbar(
           h5("Recurrence assumptions"),
 
           p(
-            "Adjust the recurrence assumptions below to explore how ",
-            "changes in recurrence rates affect the projections. ",
+            "Adjust the recurrence assumptions below to explore how changes in recurrence rates affect the projections. ",
             "The figures update automatically."
           ),
 
@@ -344,7 +365,7 @@ ui <- page_navbar(
 
         card(
           card_header(
-            "Projections of colorectal cancer incidence and recurrence, 2025–2050",
+            "Projections of colorectal cancer incidence and recurrence, 2025-2050",
             style = "font-size: 1.25rem;"
           ),
 
@@ -360,12 +381,10 @@ ui <- page_navbar(
                   "Projected number of non-metastatic colorectal cancer patients"
                 ),
                 p(
-                  "This figure shows the projected number of non-metastatic ",
-                  "colorectal cancer patients from 2025 to 2050."
+                  "This figure shows the projected number of non-metastatic colorectal cancer patients from 2025 to 2050."
                 ),
                 p(
-                  "The projection accounts for changes in the underlying ",
-                  "population demographics of the selected country."
+                  "The projection accounts for changes in the underlying population demographics of the selected country."
                 )
               )
             ),
@@ -380,12 +399,10 @@ ui <- page_navbar(
                   "Cumulative incidence of recurrence by UICC stage"
                 ),
                 p(
-                  "This figure shows the cumulative incidence of recurrence ",
-                  "during the first five years after surgery for each UICC stage."
+                  "This figure shows the cumulative incidence of recurrence during the first five years after surgery for each UICC stage."
                 ),
                 p(
-                  "The curves are based on the stage-specific recurrence rates ",
-                  "specified in the sidebar and the assumed timing of recurrence."
+                  "The curves are based on the stage-specific recurrence rates specified in the sidebar and the assumed timing of recurrence."
                 )
               )
             ),
@@ -400,12 +417,10 @@ ui <- page_navbar(
                   "Projected number of colorectal cancer recurrences"
                 ),
                 p(
-                  "This figure shows the projected number of patients ",
-                  "experiencing colorectal cancer recurrence from 2025 to 2050."
+                  "This figure shows the projected number of patients experiencing colorectal cancer recurrence from 2025 to 2050."
                 ),
                 p(
-                  "The projections are based on the defined cancer population ",
-                  "and the recurrence assumptions specified in the sidebar."
+                  "The projections are based on the defined cancer population and the recurrence assumptions specified in the sidebar."
                 ),
                 p(
                   "The total number of recurrences in 2030 is estimated to ",
@@ -427,12 +442,10 @@ ui <- page_navbar(
                   "Predicted age distribution at recurrence diagnosis"
                 ),
                 p(
-                  "This figure illustrates the age distribution of patients ",
-                  "at the time of recurrence diagnosis in 2030, 2040, and 2050."
+                  "This figure illustrates the age distribution of patients at the time of recurrence diagnosis in 2030, 2040, and 2050."
                 ),
                 p(
-                  "The distribution reflects the age structure of the ",
-                  "underlying cancer population and the assumed recurrence pattern."
+                  "The distribution reflects the age structure of the underlying cancer population and the assumed recurrence pattern."
                 )
               )
             )
@@ -443,10 +456,10 @@ ui <- page_navbar(
   ),
 
 
-  # ============================================================
+  #--------------------------------------------------
   # ABOUT
-  # ============================================================
-
+  #--------------------------------------------------
+  
   nav_panel(
     "About",
 
@@ -459,8 +472,7 @@ ui <- page_navbar(
           card_header("About this model"),
 
           p(
-            "This application projects colorectal cancer incidence ",
-            "and recurrence from 2025 to 2050."
+            "This application projects colorectal cancer incidence and recurrence from 2025 to 2050."
           ),
 
           p(
@@ -475,42 +487,50 @@ ui <- page_navbar(
           card_header("Data sources"),
 
           p(
-            "Population projections are based on Eurostat demographic ",
-            "projections."
+            "Population projections are based on", 
+            a("Eurostat demographic projections.", href = "https://ec.europa.eu/eurostat/cache/metadata/en/proj_25n_esms.htm", target = "_blank")
           ),
-
+          
           p(
-            "Additional methodological information and references can ",
-            "be provided here."
+            "The methodology for colorectal cancer recurrence used in this application is based on our nationwide Danish cohort study:", 
+            a("Incidence of Recurrence and Time to Recurrence in Stage I to III Colorectal Cancer: A Nationwide Danish Cohort Study.", href = "https://jamanetwork.com/journals/jamaoncology/fullarticle/2812113", target = "_blank")
+          ),
+          
+          p(
+            "For additional methodological information and references please read [UNDER REVIEW]"
           )
+          
         ),
 
         card(
-          card_header("References and contacts"),
-
-          p("References and contact information can be provided here.")
-        ),
-
-        card(
-          card_header("Acknowledgements"),
-
-          p("Acknowledgements can be provided here.")
+          card_header("Developement Team"),
+          
+          p(
+            tags$strong("Jesper Nors, MD, PhD"), br(),
+            "Department of Surgery, Randers Regional Hospital", br(),
+            "University Research Clinic for Coloproctology and Endoscopy (U-COPE), Aarhus University"
+          ),
+          
+          p(
+            tags$strong("Kåre Andersson Gotschalck, MD, PhD"), br(),
+            "Department of Surgery, Horsens Regional Hospital"
+          )
         )
       )
     )
   ),
 
 
-  # ============================================================
+  #--------------------------------------------------
   # THEME
-  # ============================================================
-
+  #--------------------------------------------------
+  
   theme = bs_theme(
     bg = "#fff",
     fg = "#000",
-    primary = "#E69F00",
-    secondary = "#0072B2",
-    success = "#009E73",
+    primary = "#287233",
+    secondary = "#9A3B6A",
+    success = "#A6B54A",
     base_font = font_google("Inter"),
     code_font = font_google("JetBrains Mono")
   ),
@@ -623,6 +643,42 @@ server <- function(input, output, session){
     df_populations %>%
       filter(region == input$region) %>%
       select(num_range("", 2025:2050), age)
+  })
+  
+  #--------------------------------------------------
+  # Calculation: Age pyramid for selected age-groups in selected country
+  #--------------------------------------------------
+  population_selected_age <- reactive({
+    
+    req(input$age_range)
+    
+    df <- country()
+    
+    selected <- df %>%
+      filter(
+        age >= input$age_range[1],
+        age <= input$age_range[2]
+      )
+    
+    total_2025 <- sum(df[["2025"]], na.rm = TRUE)
+    total_2050 <- sum(df[["2050"]], na.rm = TRUE)
+    
+    selected_2025 <- sum(selected[["2025"]], na.rm = TRUE)
+    selected_2050 <- sum(selected[["2050"]], na.rm = TRUE)
+    
+    tibble(
+      year = c("2025", "2050"),
+      total = c(total_2025, total_2050),
+      selected = c(selected_2025, selected_2050),
+      other = c(
+        total_2025 - selected_2025,
+        total_2050 - selected_2050
+      ),
+      fraction = c(
+        selected_2025 / total_2025,
+        selected_2050 / total_2050
+      )
+    )
   })
   
   #--------------------------------------------------
@@ -866,6 +922,81 @@ server <- function(input, output, session){
       )
   })
   
+  
+  #--------------------------------------------------
+  # Plot: Country demographics by age-groups
+  #--------------------------------------------------
+  
+  output$population_projection <- renderPlotly({
+    
+    df <- population_selected_age()
+    
+    age_label <- paste0(
+      input$age_range[1],
+      "–",
+      input$age_range[2],
+      " years"
+    )
+    
+    df$fraction_text <- scales::percent(df$fraction, accuracy = 0.1)
+    
+    plot_ly(
+      data = df,
+      y = ~year
+    ) %>%
+      
+      add_bars(
+        x = ~other,
+        name = "Other ages",
+        orientation = "h",
+        marker = list(color = "#287233"),
+        hovertemplate = paste0(
+          "<b>%{y}</b><br>",
+          "Other ages: %{x:,.0f}<br>",
+          "<extra></extra>"
+        )
+      ) %>%
+      
+     add_bars(
+        x = ~selected, 
+        name = age_label,
+        orientation = "h", 
+        text = ~fraction_text, 
+        textposition = "inside",
+        insidetextanchor = "middle",
+        marker = list(color = "#9A3B6A"),
+        hovertemplate = paste0(
+          "<b>%{y}</b><br>",
+          age_label,
+          ": %{x:,.0f}<br>",
+          "Fraction: %{customdata:.1%}<br>",
+          "<extra></extra>"
+        ),
+        customdata = ~fraction
+      ) %>%
+      
+      layout(
+        barmode = "stack",
+        
+        xaxis = list(
+          title = "Population",
+          separatethousands = TRUE
+        ),
+        
+        yaxis = list(
+          title = NULL,
+          autorange = "reversed"
+        ),
+        
+        legend = list(
+          orientation = "h",
+          x = 0,
+          y = 1.1
+        )
+      )
+  })
+  
+  
   #--------------------------------------------------
   # Plot: Incidence rates
   #--------------------------------------------------
@@ -991,7 +1122,7 @@ server <- function(input, output, session){
       mutate(prob = n / sum(n)) %>%
       ungroup() %>%
       mutate(
-        label_text = paste0(round(prob * 100, 1), "% / n=", round(n))
+        label_text = paste0(round(prob * 100, 1), "%")
       )
     
     ggplot(df_rec_prob, aes(x = GROUP, y = n, fill = as.factor(year_recurrence))) +
@@ -1004,7 +1135,7 @@ server <- function(input, output, session){
         color = "black"
       ) +
       coord_flip() +
-      facet_wrap(~year_recurrence, nrow = 1, scales = "free_x") +
+      facet_wrap(~year_recurrence, nrow = 1) + #, scales = "free_x") +
       labs(
         x = "Age group at recurrence", 
         y = "Number of recurrences"
