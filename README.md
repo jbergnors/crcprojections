@@ -46,6 +46,8 @@ The results can be explored interactively by changing the characteristics of the
 
 ## 🚀 Getting started
 
+Launch the application directly at [Posit CONNECT CLOUD](https://jbergnors-crcprojections.share.connect.posit.cloud) or from RStudio as specified below.
+
 ### Requirements
 
 The application is written in **R** and uses the **Shiny** framework.
