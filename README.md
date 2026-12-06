@@ -68,7 +68,7 @@ if (!requireNamespace("shiny", quietly = TRUE)) {
   install.packages("shiny")
 }
 
-shiny::runGitHub("future_rec_estimator", "jbergnors")
+shiny::runGitHub("crcprojections", "jbergnors")
 ```
 
 ## ⚙️ How to use the application
